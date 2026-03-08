@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Camera Photo Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        video {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+            display: none;
+        }
+        #photo {
+            max-width: 100%;
+            height: auto;
+            margin-top: 20px;
+        }
+        #start-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Auto Camera Photo</h1>
+    <video id="video" autoplay playsinline></video>
+    <img id="photo" src="" alt="Your Photo" style="max-width: 100%; height: auto;">
+    <button id="start-btn">Start Camera</button>
+
+    <script>
+        const video = document.getElementById('video');
+        const photo = document.getElementById('photo');
+        const startBtn = document.getElementById('start-btn');
+
+        let stream = null;
+
+        // Try to start camera automatically
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+                video.play();
+                video.onloadedmetadata = () => {
+                    takePhoto();
+                };
+            })
+            .catch(err => {
+                console.error("Auto camera access failed:", err);
+                // Fallback: Show start button
+                startBtn.style.display = 'inline-block';
+                startBtn.onclick = () => {
+                    startCamera();
+                };
+            });
+
+        function startCamera() {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                    video.play();
+                    video.onloadedmetadata = () => {
+                        takePhoto();
+                    };
+                })
+                .catch(err => {
+                    alert("Error accessing camera: " + err);
+                });
+        }
+
+        function takePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            photo.src = canvas.toDataURL('image/png');
+        }
+    </script>
+</body>
+</html>
